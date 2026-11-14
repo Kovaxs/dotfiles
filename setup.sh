@@ -3,7 +3,7 @@
 # The directory where the Git repository will be cloned
 DOTFILES_DIR="$HOME/dotfiles"
 
-mkdir -p "$HOME/.config/ghostty"
+mkdir -p "$HOME/.config/ghostty" "$HOME/.config/wezterm"
 
 # Creating symbolic links
 # ln -sf "$DOTFILES_DIR/.alacritty.toml" "$HOME/.config/alacritty/.alacritty.toml"
@@ -17,5 +17,6 @@ ln -sf "$DOTFILES_DIR/themes" "$HOME/.config/kitty/themes"
 ln -sf "$DOTFILES_DIR/.alacritty.toml" "$HOME/.alacritty.toml"
 ln -sf "$DOTFILES_DIR/themes/gruvbox_dark.toml" "$HOME/.config/alacritty/themes/themes/gruvbox_dark.toml"
 ln -sf "$DOTFILES_DIR/.config/ghostty/config" "$HOME/.config/ghostty/config"
+ln -sf "$DOTFILES_DIR/.config/wezterm/wezterm.lua" "$HOME/.config/wezterm/wezterm.lua"
 
 echo "All dotfiles have been linked."
