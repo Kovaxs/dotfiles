@@ -86,6 +86,8 @@ if [[ $(uname) == "Darwin" ]]; then
 
     # Bash completion
     [[ -r "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh" ]] && . "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh"
+    # pass password-store completion
+    [[ -r "$(brew --prefix)/etc/bash_completion.d/pass" ]] && source "$(brew --prefix)/etc/bash_completion.d/pass"
     # pomo complete
     complete -C pomo pomo
 
