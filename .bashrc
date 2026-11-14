@@ -51,6 +51,28 @@ alias sb='source $HOME/.bashrc'
 alias uvj='uv run --with jupyter jupyter lab'
 alias uvip='uv run --with jupyter ipython'
 
+# ssh wrapper: store the destination on this tmux pane so tmux can label the window "ξ:<host>".
+# A plain function (not a subshell) so ssh stays the pane's foreground command.
+__ssh_label() {
+    [[ -n "$TMUX_PANE" ]] || return
+    # changing a user option doesn't refresh the window name; toggling automatic-rename does
+    if [[ -n "$1" ]]; then
+        command tmux set-option -p -t "$TMUX_PANE" @ssh_host "$1" 2>/dev/null
+    else
+        command tmux set-option -pu -t "$TMUX_PANE" @ssh_host 2>/dev/null
+    fi
+    command tmux set-option -w -t "$TMUX_PANE" automatic-rename off \; set-option -w -t "$TMUX_PANE" automatic-rename on 2>/dev/null
+}
+ssh() {
+    local host status
+    host=$(command ssh -G "$@" 2>/dev/null | awk '$1 == "host" { print $2; exit }')
+    [[ -n "$host" ]] && __ssh_label "$host"
+    command ssh "$@"
+    status=$?
+    [[ -n "$host" ]] && __ssh_label
+    return $status
+}
+
 # fzf
 export FD_OPTIONS="--follow --exclude .git --exclude node_modules"
 export FZF_DEFAULT_OPTS="--no-mouse --height 50% --reverse --border --multi --inline-info --preview='[[ \$(file --mime {}) =~ binary ]] && echo {} is a binary file || (bat --style=numbers --color=always {} || cat {}) 2> /dev/null | head -300' --preview-window='right:hidden:wrap' --bind='f3:execute(bat --style=numbers {} || less -f {}),f2:toggle-preview,ctrl-d:half-page-down,ctrl-u:half-page-up,ctrl-a:select-all+accept,ctrl-y:execute-silent(echo {+} | pbcopy)'"
