@@ -1,5 +1,13 @@
 font-family = "PlemolJP35 Console NF Light"
 font-size = 13
+# Thickens strokes so fonts don't look washed out on external screens
+# font-thicken = true
+
+# Optional: Adjusts strength (1 to 255) if font-thicken is too heavy
+# font-thicken-strength = 150
+
+# Optional: Use percentages instead of pixels to keep spacing consistent across DPIs
+# adjust-cell-width = -5%
 
 background-opacity = 0.95
 window-decoration = none
