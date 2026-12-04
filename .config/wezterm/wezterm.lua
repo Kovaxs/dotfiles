@@ -27,6 +27,17 @@ config.send_composed_key_when_left_alt_is_pressed = false
 config.send_composed_key_when_right_alt_is_pressed = false
 config.term = "tmux-256color"
 
+config.ssh_domains = {
+	{
+		name = "prox-docker",
+		remote_address = "192.168.5.214",
+		username = "kovaxs",
+		ssh_option = {
+			identityfile = wezterm.home_dir .. "/.ssh/ansible",
+		},
+	},
+}
+
 config.colors = {
 	background = "#1d2021",
 	foreground = "#d4be98",
