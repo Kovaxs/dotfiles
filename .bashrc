@@ -191,7 +191,8 @@ PROMPT_COMMAND="__ps1"
 . "$HOME/.cargo/env"
 . "$HOME/.local/bin/env"
 
-if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init bash)"; fi
+# Disabled: this initializes Worktrunk, not the wt script installed by bin_scripts.
+# if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init bash)"; fi
 . "$HOME/.atuin/bin/env"
 eval "$(atuin init bash)"
 
