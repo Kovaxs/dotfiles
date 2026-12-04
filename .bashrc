@@ -29,7 +29,10 @@ __path_prepend() {
         export PATH="$1${PATH:+:$PATH}"
     fi
 }
-[[ $OSTYPE == darwin* ]] && __path_prepend /Applications/Obsidian.app/Contents/MacOS
+if [[ $OSTYPE == darwin* ]]; then
+    __path_prepend /Applications/Obsidian.app/Contents/MacOS
+    __path_prepend "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS"
+fi
 __path_prepend /usr/local/go/bin
 export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
 # Add a tool's bin directory here to make its commands available. Missing paths
