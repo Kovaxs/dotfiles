@@ -9,8 +9,24 @@ if [[ $OSTYPE == darwin* ]]; then
     export BASH_SILENCE_DEPRECATION_WARNING=1
 fi
 
-# Homebrew may not be on PATH yet in a fresh login shell.
-if [[ -z ${HOMEBREW_PREFIX:-} ]]; then
+# Select native Brew even if a parent shell inherited the Intel/Nix launcher.
+if [[ $OSTYPE == darwin* && -x /opt/homebrew/bin/brew ]]; then
+    if [[ ${HOMEBREW_PREFIX:-} != /opt/homebrew ]]; then
+        eval "$(/opt/homebrew/bin/brew shellenv bash)"
+    fi
+    # path_helper and nix-darwin can already include these entries further down.
+    # Move them to the front without accumulating copies when .bashrc is reloaded.
+    __paths=":${PATH}:"
+    for __bin in /Library/TeX/texbin /opt/homebrew/sbin /opt/homebrew/bin; do
+        [[ -d $__bin ]] || continue
+        while [[ $__paths == *:"$__bin":* ]]; do
+            __paths=${__paths/:"$__bin":/:}
+        done
+        __paths=":$__bin$__paths"
+    done
+    PATH=${__paths#:}; export PATH=${PATH%:}
+    unset __paths __bin
+elif [[ -z ${HOMEBREW_PREFIX:-} ]]; then
     if ! __brew=$(type -P brew); then
         case $OSTYPE in
         darwin*)
