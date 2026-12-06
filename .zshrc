@@ -167,7 +167,11 @@ __ps1() {
         symbol=' '
     fi
     (( $+functions[__git_ps1] )) && git_part=$(__git_ps1 '(%s )')
-    PROMPT="${symbol}${CONDA_DEFAULT_ENV:+%F{yellow}[%F{blue}${CONDA_DEFAULT_ENV}%F{yellow}]} %F{green}%n%F{blue}  %1d%F{magenta} ${git_part//\%/%%}"
+    PROMPT=$symbol
+    if [[ -n ${CONDA_DEFAULT_ENV:-} ]]; then
+        PROMPT+="%F{yellow}[%F{blue}${CONDA_DEFAULT_ENV//\%/%%}%F{yellow}] "
+    fi
+    PROMPT+="%F{green}%n%F{blue}  %1d%F{magenta} ${git_part//\%/%%}"
     if (( exit_code == 0 )); then PROMPT+='%F{green}✓'; else PROMPT+='%F{red}✗'; fi
     PROMPT+='%f '
 }
