@@ -1,15 +1,14 @@
 # Zsh settings, kept in line with ~/dotfiles/.bashrc.
 export EDITOR=nvim
 
-# Prefer native Homebrew and avoid duplicate path entries.
-typeset -U path
+# Prefer native Homebrew and avoid duplicate Homebrew path entries.
 if [[ $OSTYPE == darwin* && -x /opt/homebrew/bin/brew ]]; then
     [[ ${HOMEBREW_PREFIX:-} == /opt/homebrew ]] || eval "$(/opt/homebrew/bin/brew shellenv zsh)"
     for __bin in /Library/TeX/texbin /opt/homebrew/sbin /opt/homebrew/bin; do
         [[ -d $__bin ]] && path=($__bin ${path:#$__bin})
     done
 elif [[ -z ${HOMEBREW_PREFIX:-} ]]; then
-    __brew=$(command -v brew)
+    __brew=$(whence -p brew)
     if [[ -z $__brew ]]; then
         case $OSTYPE in
             darwin*) __brew=/opt/homebrew/bin/brew; [[ -x $__brew ]] || __brew=/usr/local/bin/brew ;;
@@ -39,14 +38,13 @@ unfunction __path_prepend
 [[ -o interactive ]] || return 0
 [[ -t 0 ]] && export GPG_TTY=$(tty)
 
-# History and editing. Zsh timestamps use its extended history format.
+# History and editing. Avoid Zsh's extended format in the shared history file.
 export HISTFILE="$HOME/.histfile" HISTSIZE=25000 SAVEHIST=25000
-setopt HIST_IGNORE_SPACE EXTENDED_HISTORY INTERACTIVE_COMMENTS
+setopt HIST_IGNORE_SPACE INTERACTIVE_COMMENTS
+unsetopt EXTENDED_HISTORY
 bindkey -v
-KEYTIMEOUT=1
 
 # Native completion and optional Bash-only completions.
-[[ -d $HOME/.zsh/completions ]] && fpath=("$HOME/.zsh/completions" $fpath)
 autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select
 setopt AUTO_MENU
@@ -99,7 +97,7 @@ ssh() {
 
 # Conda, on both macOS and Linux.
 if (( ! $+functions[conda] )); then
-    __conda=$(command -v conda) || __conda=$HOME/miniconda3/bin/conda
+    __conda=$(whence -p conda) || __conda=$HOME/miniconda3/bin/conda
     if [[ -x $__conda ]] && __hook=$("$__conda" shell.zsh hook); then
         eval "$__hook"
     elif [[ -r $HOME/miniconda3/etc/profile.d/conda.sh ]]; then
@@ -169,7 +167,7 @@ __ps1() {
         symbol=' '
     fi
     (( $+functions[__git_ps1] )) && git_part=$(__git_ps1 '(%s )')
-    PROMPT="${symbol}${CONDA_DEFAULT_ENV:+%F{yellow}[%F{blue}${CONDA_DEFAULT_ENV}%F{yellow}]} %F{green}%n%F{blue}  %1~%F{magenta} ${git_part//\%/%%}"
+    PROMPT="${symbol}${CONDA_DEFAULT_ENV:+%F{yellow}[%F{blue}${CONDA_DEFAULT_ENV}%F{yellow}]} %F{green}%n%F{blue}  %1d%F{magenta} ${git_part//\%/%%}"
     if (( exit_code == 0 )); then PROMPT+='%F{green}✓'; else PROMPT+='%F{red}✗'; fi
     PROMPT+='%f '
 }
