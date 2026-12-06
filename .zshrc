@@ -95,18 +95,18 @@ ssh() {
     return $status
 }
 
-# Conda, on both macOS and Linux.
-if (( ! $+functions[conda] )); then
-    __conda=$(whence -p conda) || __conda=$HOME/miniconda3/bin/conda
-    if [[ -x $__conda ]] && __hook=$("$__conda" shell.zsh hook); then
-        eval "$__hook"
-    elif [[ -r $HOME/miniconda3/etc/profile.d/conda.sh ]]; then
-        . "$HOME/miniconda3/etc/profile.d/conda.sh"
-    fi
-    unset __conda __hook
-fi
-command -v conda >/dev/null && alias c='conda activate'
-
+# [Deprecated] Conda, on both macOS and Linux.
+# if (( ! $+functions[conda] )); then
+#     __conda=$(whence -p conda) || __conda=$HOME/miniconda3/bin/conda
+#     if [[ -x $__conda ]] && __hook=$("$__conda" shell.zsh hook); then
+#         eval "$__hook"
+#     elif [[ -r $HOME/miniconda3/etc/profile.d/conda.sh ]]; then
+#         . "$HOME/miniconda3/etc/profile.d/conda.sh"
+#     fi
+#     unset __conda __hook
+# fi
+# command -v conda >/dev/null && alias c='conda activate'
+#
 # Fuzzy finder and previews, with portable fallbacks.
 export BAT_PAGER='less -R'
 if command -v fzf >/dev/null; then
