@@ -64,10 +64,10 @@ alias countw='find . -type f | xargs wc -w | tail -1'
 alias sb='source "$HOME/.zshrc"'
 alias uvj='uv run --with jupyter jupyter lab'
 alias uvip='uv run --with jupyter ipython'
+
 [[ -d "$HOME/external_brain" ]] && alias cdo='cd "$HOME/external_brain"'
 [[ -d "$HOME/workspace" ]] && alias cw='cd "$HOME/workspace"'
 if [[ $OSTYPE == darwin* ]]; then
-    alias nixu='darwin-rebuild switch --flake ~/nix-darwin#kovaxs'
     alias ssha='eval "$(ssh-agent -s)" && ssh-add'
     alias cdupct='cd "$HOME/Library/CloudStorage/OneDrive-UniversidadPolitécnicadeCartagena"'
     alias cdic='cd "$HOME/Library/Mobile Documents/com~apple~CloudDocs"'
@@ -95,18 +95,6 @@ ssh() {
     return $status
 }
 
-# [Deprecated] Conda, on both macOS and Linux.
-# if (( ! $+functions[conda] )); then
-#     __conda=$(whence -p conda) || __conda=$HOME/miniconda3/bin/conda
-#     if [[ -x $__conda ]] && __hook=$("$__conda" shell.zsh hook); then
-#         eval "$__hook"
-#     elif [[ -r $HOME/miniconda3/etc/profile.d/conda.sh ]]; then
-#         . "$HOME/miniconda3/etc/profile.d/conda.sh"
-#     fi
-#     unset __conda __hook
-# fi
-# command -v conda >/dev/null && alias c='conda activate'
-#
 # Fuzzy finder and previews, with portable fallbacks.
 export BAT_PAGER='less -R'
 if command -v fzf >/dev/null; then
@@ -182,3 +170,8 @@ if command -v atuin >/dev/null && [[ -z ${__atuin_initialized:-} ]]; then
     eval "$(atuin init zsh)"
 fi
 # Do not initialize Worktrunk: wt is the unrelated bin_scripts command.
+
+# Add nix to path
+if [[ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
+       source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+   fi
