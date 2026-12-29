@@ -4,8 +4,8 @@ Self-contained dotfiles repo with a zero-dependency `setup.sh` linker.
 
 ## Layout
 
-- `common/` — Shared across macOS and Linux (`.config/shell/`, `.gitconfig`, `.tmux.conf`, `.vimrc`)
-- `macos/` — macOS + Zsh (`.zshrc`, `.config/ghostty/`, `.config/omniwm/`, `.config/swiftbar/`)
+- `common/` — Shared across macOS and Linux (`.config/ghostty/`, `.config/shell/`, `.gitconfig`, `.tmux.conf`, `.vimrc`)
+- `macos/` — macOS + Zsh (`.zshrc`, `.config/omniwm/`, `.config/rex/`, `.config/swiftbar/`)
 - `linux/` — Linux + Bash (`.bashrc`, `.bash_profile`)
 - `Brewfile` — macOS Homebrew packages and casks
 
