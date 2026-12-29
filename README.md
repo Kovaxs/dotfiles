@@ -1,5 +1,26 @@
-# Dot files repo
-## Todo
-- Add zathura configuration file.
-- The default appearance and behaviour of zathura can be overwritten by modifying the zathurarc file (default path:
-       ~/.config/zathura/zathurarc). For a detailed description please consult zathurarc(5).
+# Dotfiles
+
+Self-contained dotfiles repo with a zero-dependency `setup.sh` linker.
+
+## Layout
+
+- `common/` — Shared across macOS and Linux (`.config/shell/`, `.gitconfig`, `.tmux.conf`, `.vimrc`)
+- `macos/` — macOS + Zsh (`.zshrc`, `.config/ghostty/`, `.config/omniwm/`, `.config/swiftbar/`)
+- `linux/` — Linux + Bash (`.bashrc`, `.bash_profile`)
+- `Brewfile` — macOS Homebrew packages and casks
+
+## Setup
+
+```sh
+./setup.sh --dry-run    # preview changes without modifying $HOME
+./setup.sh              # link common/ + macos/ (on macOS) or common/ + linux/ (on Linux)
+./setup.sh --unlink     # remove symlinks pointing into this repo
+```
+
+`setup.sh` only symlinks individual files (never whole directories, so tools like OmniWM don't write generated files into this repo) and automatically backs up any conflicting real files to `*.bak.<timestamp>`.
+
+### Homebrew (macOS)
+
+```sh
+brew bundle --file=Brewfile
+```
