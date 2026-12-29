@@ -1,5 +1,5 @@
-# Zsh settings, kept in line with ~/dotfiles/.bashrc.
-export EDITOR=nvim
+# Zsh settings (macOS primary, with Linux fallback).
+# Shared env and interactive settings live in ~/.config/shell/.
 
 # Prefer native Homebrew and avoid duplicate Homebrew path entries.
 if [[ $OSTYPE == darwin* && -x /opt/homebrew/bin/brew ]]; then
@@ -7,6 +7,7 @@ if [[ $OSTYPE == darwin* && -x /opt/homebrew/bin/brew ]]; then
     for __bin in /Library/TeX/texbin /opt/homebrew/sbin /opt/homebrew/bin; do
         [[ -d $__bin ]] && path=($__bin ${path:#$__bin})
     done
+    unset __bin
 elif [[ -z ${HOMEBREW_PREFIX:-} ]]; then
     __brew=$(whence -p brew)
     if [[ -z $__brew ]]; then
@@ -18,28 +19,24 @@ elif [[ -z ${HOMEBREW_PREFIX:-} ]]; then
     [[ -x $__brew ]] && eval "$("$__brew" shellenv zsh)"
     unset __brew
 fi
-__path_prepend() {
-    [[ -d $1 && ${path[(Ie)$1]} == 0 ]] && path=($1 $path)
-}
+
 if [[ $OSTYPE == darwin* ]]; then
-    __path_prepend /Applications/Obsidian.app/Contents/MacOS
-    __path_prepend "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS"
+    for __bin in \
+        /Applications/Obsidian.app/Contents/MacOS \
+        "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS"; do
+        [[ -d $__bin && ${path[(Ie)$__bin]} == 0 ]] && path=($__bin $path)
+    done
+    unset __bin
 fi
-__path_prepend /usr/local/go/bin
-export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
-for __bin in "$HOME/.lmstudio/bin" "$HOME/.opencode/bin" "$HOME/.cargo/bin" \
-    "$HOME/.local/bin" "$HOME/.atuin/bin" "$HOME/.elan/bin" \
-    "$BUN_INSTALL/bin" "$HOME/.pixi/bin"; do
-    __path_prepend "$__bin"
-done
-unset __bin
-unfunction __path_prepend
+
+[[ -r $HOME/.config/shell/env.sh ]] && . "$HOME/.config/shell/env.sh"
 
 [[ -o interactive ]] || return 0
-[[ -t 0 ]] && export GPG_TTY=$(tty)
+
+[[ -r $HOME/.config/shell/interactive.sh ]] && . "$HOME/.config/shell/interactive.sh"
 
 # History and editing. Avoid Zsh's extended format in the shared history file.
-export HISTFILE="$HOME/.histfile" HISTSIZE=25000 SAVEHIST=25000
+export SAVEHIST=25000
 setopt HIST_IGNORE_SPACE INTERACTIVE_COMMENTS
 unsetopt EXTENDED_HISTORY
 bindkey -v
@@ -55,18 +52,8 @@ if command -v pomo >/dev/null; then
     complete -C pomo pomo
 fi
 
-# Aliases and project shortcuts.
-alias l='ls -lhaFS'
-alias wl='watch -n 1 ls -lh'
-alias v='nvim'
-alias genv='printenv | grep -i'
-alias countw='find . -type f | xargs wc -w | tail -1'
+# Zsh & macOS aliases.
 alias sb='source "$HOME/.zshrc"'
-alias uvj='uv run --with jupyter jupyter lab'
-alias uvip='uv run --with jupyter ipython'
-
-[[ -d "$HOME/external_brain" ]] && alias cdo='cd "$HOME/external_brain"'
-[[ -d "$HOME/workspace" ]] && alias cw='cd "$HOME/workspace"'
 if [[ $OSTYPE == darwin* ]]; then
     alias ssha='eval "$(ssh-agent -s)" && ssh-add'
     alias cdupct='cd "$HOME/Library/CloudStorage/OneDrive-UniversidadPolitécnicadeCartagena"'
@@ -75,49 +62,8 @@ if [[ $OSTYPE == darwin* ]]; then
     alias cda='cd "$HOME/Library/CloudStorage/OneDrive-UniversidadPolitécnicadeCartagena/Escritorio/PAPILA_articles/RIF_clinical_paper/Elsevier_git"'
 fi
 
-# Label SSH sessions in tmux, restoring the window name afterwards.
-__ssh_label() {
-    [[ -n $TMUX_PANE ]] || return
-    if [[ -n $1 ]]; then
-        command tmux set-option -p -t "$TMUX_PANE" @ssh_host "$1" 2>/dev/null
-    else
-        command tmux set-option -pu -t "$TMUX_PANE" @ssh_host 2>/dev/null
-    fi
-    command tmux set-option -w -t "$TMUX_PANE" automatic-rename off \; set-option -w -t "$TMUX_PANE" automatic-rename on 2>/dev/null
-}
-ssh() {
-    local host status
-    host=$(command ssh -G "$@" 2>/dev/null | awk '$1 == "host" { print $2; exit }')
-    [[ -n $host ]] && __ssh_label "$host"
-    command ssh "$@"
-    status=$?
-    [[ -n $host ]] && __ssh_label
-    return $status
-}
-
-# Fuzzy finder and previews, with portable fallbacks.
-export BAT_PAGER='less -R'
+# Fzf clipboard and Zsh key bindings.
 if command -v fzf >/dev/null; then
-    for __fd in fd fdfind; do
-        command -v "$__fd" >/dev/null || continue
-        export FD_OPTIONS='--follow --exclude .git --exclude node_modules'
-        export FZF_DEFAULT_COMMAND="$__fd --type f --type l $FD_OPTIONS"
-        export FZF_CTRL_T_COMMAND="$__fd $FD_OPTIONS"
-        export FZF_ALT_C_COMMAND="$__fd --type d $FD_OPTIONS"
-        break
-    done
-    __preview='head -n 300 -- {}'
-    __view='less -f -- {}'
-    for __bat in bat batcat; do
-        command -v "$__bat" >/dev/null || continue
-        __preview="$__bat --style=numbers --color=always --line-range=:300 -- {}"
-        __view="$__bat --style=numbers -- {}"
-        break
-    done
-    export FZF_DEFAULT_OPTS="--no-mouse --height 50% --reverse --border --multi --inline-info"
-    FZF_DEFAULT_OPTS+=" --preview='if file --mime -- {} | grep -q charset=binary; then echo Binary file; else $__preview; fi'"
-    FZF_DEFAULT_OPTS+=" --preview-window='right:hidden:wrap'"
-    FZF_DEFAULT_OPTS+=" --bind='f3:execute($__view),f2:toggle-preview,ctrl-d:half-page-down,ctrl-u:half-page-up,ctrl-a:select-all+accept'"
     __copy=''
     if [[ $OSTYPE == darwin* ]] && command -v pbcopy >/dev/null; then
         __copy=pbcopy
@@ -127,7 +73,8 @@ if command -v fzf >/dev/null; then
         __copy='xclip -selection clipboard'
     fi
     [[ -n $__copy ]] && FZF_DEFAULT_OPTS+=" --bind='ctrl-y:execute-silent(printf \"%s\\n\" {+} | $__copy)'"
-    unset __fd __bat __preview __view __copy
+    unset __copy
+
     if [[ -z ${__fzf_bindings_loaded:-} ]]; then
         if __hook=$(fzf --zsh 2>/dev/null); then
             eval "$__hook"
@@ -142,8 +89,8 @@ if command -v fzf >/dev/null; then
     fi
 fi
 
-# Match Bash's OS, Conda, user, directory, Git and status prompt.
-[[ -r $HOME/dotfiles/.git-prompt.sh ]] && . "$HOME/dotfiles/.git-prompt.sh"
+# Prompt: OS, Conda, user, directory, Git branch, exit status.
+[[ -r $HOME/.config/shell/git-prompt.sh ]] && . "$HOME/.config/shell/git-prompt.sh"
 autoload -Uz add-zsh-hook
 __ps1() {
     local exit_code=$? symbol git_part=''
@@ -170,8 +117,3 @@ if command -v atuin >/dev/null && [[ -z ${__atuin_initialized:-} ]]; then
     eval "$(atuin init zsh)"
 fi
 # Do not initialize Worktrunk: wt is the unrelated bin_scripts command.
-
-# Add nix to path
-if [[ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
-       source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-   fi
