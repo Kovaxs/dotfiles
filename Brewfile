@@ -13,9 +13,6 @@ brew "pinentry-mac"
   tree-sitter tree-sitter-cli tuicr uv watch wget zig
 ].each { |name| brew name }
 
-tap "hashicorp/tap"
-brew "hashicorp/tap/terraform"
-
 %w[
   betterdisplay keycastr localsend omniwm swiftbar mactex-no-gui
 ].each { |name| cask name }

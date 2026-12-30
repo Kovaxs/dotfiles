@@ -117,3 +117,11 @@ if command -v atuin >/dev/null && [[ -z ${__atuin_initialized:-} ]]; then
     eval "$(atuin init zsh)"
 fi
 # Do not initialize Worktrunk: wt is the unrelated bin_scripts command.
+
+# Add nix to path
+if [[ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
+       source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+   fi
+
+# bun completions
+[ -s "/Users/kovaxs/.bun/_bun" ] && source "/Users/kovaxs/.bun/_bun"
